@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     "SOURCE STORY / TRANSCRIPT:\n" + storyText.trim()
   ].filter(Boolean).join("\n\n");
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-3.8-flash") + ":generateContent?key=" + encodeURIComponent(key), {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-flash-latest") + ":generateContent?key=" + encodeURIComponent(key), {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7, maxOutputTokens: 12000 } })
     });
