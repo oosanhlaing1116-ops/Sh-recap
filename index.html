@@ -61,7 +61,29 @@ videoFileInput.addEventListener('change',()=>{
  uploadInfo.textContent='ရွေးချယ်ပြီးပါပြီ: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)\\nဗီဒီယိုကို ဒီဖုန်း Browser ထဲမှာ Preview ကြည့်နိုင်ပါတယ်။ Server ပေါ်သို့ မတင်ရသေးပါ။';
 });
 window.addEventListener('beforeunload',()=>{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl)});
-const movieSearchBtn=document.querySelector('#movieSearchBtn'),movieResults=document.querySelector('#movieResults');\nconst sourceSearchBtn=document.querySelector('#sourceSearchBtn'),sourceInfo=document.querySelector('#sourceInfo');\nsourceSearchBtn.addEventListener('click',async()=>{\n const sourceUrl=document.querySelector('#url').value.trim();\n if(!sourceUrl){sourceInfo.textContent='အရင်ဆုံး Video Link ထည့်ပါ။';return}\n sourceSearchBtn.disabled=true;sourceSearchBtn.textContent='Link ရှာဖွေနေပါတယ်…';sourceInfo.textContent='Video အချက်အလက် ရှာဖွေနေပါတယ်…';\n try{const response=await fetch('/api/source-info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:sourceUrl})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Link ရှာမတွေ့ပါ။');\n sourceInfo.textContent='အောင်မြင်ပါပြီ။\\nPlatform: '+data.provider+'\\nခေါင်းစဉ်: '+data.title+'\\nChannel: '+data.author+'\\n\\n'+data.message;\n if(data.title){const notes=document.querySelector('#notes');if(!notes.value.trim())notes.value='Source video title: '+data.title+'\\nChannel: '+data.author+'\\nSource link: '+data.sourceUrl;}\n }catch(err){sourceInfo.textContent=err.message}\n finally{sourceSearchBtn.disabled=false;sourceSearchBtn.textContent='🔎 Video Link ရှာမယ်'}\n});
+const movieSearchBtn=document.querySelector('#movieSearchBtn'),movieResults=document.querySelector('#movieResults');
+const sourceSearchBtn=document.querySelector('#sourceSearchBtn'),sourceInfo=document.querySelector('#sourceInfo');
+sourceSearchBtn.addEventListener('click',async()=>{
+ const sourceUrl=document.querySelector('#url').value.trim();
+ if(!sourceUrl){sourceInfo.textContent='အရင်ဆုံး Video Link ထည့်ပါ။';return}
+ let parsed;
+ try{parsed=new URL(sourceUrl)}catch{sourceInfo.textContent='မှန်ကန်တဲ့ Video Link ထည့်ပါ။';return}
+ if(!['http:','https:'].includes(parsed.protocol)){sourceInfo.textContent='မှန်ကန်တဲ့ HTTP သို့မဟုတ် HTTPS Link ထည့်ပါ။';return}
+ sourceSearchBtn.disabled=true;
+ sourceSearchBtn.textContent='Link ရှာဖွေနေပါတယ်…';
+ sourceInfo.textContent='Video အချက်အလက် ရှာဖွေနေပါတယ်…';
+ try{
+  const response=await fetch('/api/source-info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:sourceUrl})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Link ရှာမတွေ့ပါ။');
+  sourceInfo.textContent='အောင်မြင်ပါပြီ။\nPlatform: '+data.provider+'\nခေါင်းစဉ်: '+data.title+'\nChannel: '+data.author+'\n\n'+data.message;
+  if(data.title){
+   const notes=document.querySelector('#notes');
+   if(!notes.value.trim())notes.value='Source video title: '+data.title+'\nChannel: '+data.author+'\nSource link: '+data.sourceUrl;
+  }
+ }catch(err){sourceInfo.textContent=err.message||'Link ရှာဖွေမှု မအောင်မြင်ပါ။'}
+ finally{sourceSearchBtn.disabled=false;sourceSearchBtn.textContent='🔎 Video Link ရှာမယ်'}
+});
 movieSearchBtn.addEventListener('click',async()=>{
  const query=document.querySelector('#movieQuery').value.trim();if(!query){movieResults.textContent='ဇာတ်လမ်းအမျိုးအစား သို့မဟုတ် ရုပ်ရှင်နာမည် ရိုက်ထည့်ပါ။';return}
  movieSearchBtn.disabled=true;movieSearchBtn.textContent='ရှာဖွေနေပါတယ်…';movieResults.textContent='ရုပ်ရှင်စာရင်း ရှာဖွေနေပါတယ်…';
