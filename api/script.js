@@ -15,8 +15,8 @@ export default async function handler(req, res) {
     "Use fresh wording, explain character motivations and cause/effect, and avoid inventing facts not present in the supplied source material.",
     "Return ONLY the narration script, with natural paragraph breaks. Do not include markdown headings, scene directions, timestamps, or quotation marks.",
     notes ? "Creator notes: " + notes : "",
-    "SOURCE STORY / TRANSCRIPT:\\n" + storyText.trim()
-  ].filter(Boolean).join("\\n\\n");
+    "SOURCE STORY / TRANSCRIPT:\n" + storyText.trim()
+  ].filter(Boolean).join("\n\n");
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + (process.env.GEMINI_MODEL || "gemini-3.8-flash") + ":generateContent?key=" + encodeURIComponent(key), {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     });
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json({ error: data.error?.message || "Gemini request failed." });
-    const narration = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\\n").trim();
+    const narration = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
     if (!narration) return res.status(502).json({ error: "Gemini returned an empty script." });
     return res.status(200).json({ narration, language, targetDurationMinutes, characters: narration.length });
   } catch (error) {
