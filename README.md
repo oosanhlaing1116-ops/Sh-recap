@@ -7,7 +7,7 @@ A responsive recap studio with a Gemini-powered narration-drafting endpoint and 
 - Responsive setup page: source URL, duration calculator (20% target), 3:4 (1080 × 1440), language and visual-source settings.
 - `POST /api/script`: turns a supplied story synopsis / authorized transcript into an original recap narration using Gemini.
 - `POST /api/tts`: converts narration text into Burmese MP3 using an ElevenLabs voice ID.
-- Custom voice selection by an authorized ElevenLabs Voice ID.
+- Consent-gated custom voice sample upload and clone creation through ElevenLabs Instant Voice Cloning API; the returned Voice ID is filled into the form.
 - API keys stay server-side in Vercel environment variables.
 
 ## Deploy to Vercel
