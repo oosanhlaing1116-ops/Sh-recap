@@ -13,7 +13,7 @@
 <button class="btn" id="movieSearchBtn" type="button">ရုပ်ရှင်များ ရှာမယ်</button><div id="movieResults" class="status" aria-live="polite"></div>
 </section>
 <form id="form" class="panel">
-<section style="background:#14161c;border:1px solid #454955;border-radius:14px;padding:14px;margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:17px">📤 ကိုယ်ပိုင်ဗီဒီယို Upload လုပ်ရန်</h3><label for="videoFile">ဖုန်း Gallery / Files ထဲမှ Video ရွေးပါ</label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v"><p class="hint">MP4, MOV, WebM ကိုရွေးပြီး Upload နှိပ်ပါ။ ဖိုင်ကို Vercel Blob Storage သို့ တိုက်ရိုက်တင်မည်။ 100 MB အထိ ပထမအဆင့် Upload ကို ထောက်ပံ့ထားသည်။</p><button id="uploadBtn" class="btn" type="button" style="margin-top:10px">⬆️ Video ကို Server သို့ Upload လုပ်မယ်</button><div id="uploadInfo" class="status" aria-live="polite">Video ရွေးပြီး Upload ခလုတ်ကိုနှိပ်ပါ။</div><div id="uploadedVideo" class="status"></div><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:360px;margin-top:12px;border-radius:12px;background:#000"></video></section>
+<section style="background:#14161c;border:1px solid #454955;border-radius:14px;padding:14px;margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:17px">📤 ကိုယ်ပိုင်ဗီဒီယို Upload လုပ်ရန်</h3><label for="videoFile">ဖုန်း Gallery / Files ထဲမှ Video ရွေးပါ</label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v"><p class="hint">MP4, MOV, WebM ကိုရွေးပြီး Upload နှိပ်ပါ။ ဖိုင်ကို Vercel Blob Storage သို့ တိုက်ရိုက်တင်မည်။ 1 GB အထိ Upload လုပ်နိုင်သည်။ ဖိုင်ကြီးများကို အပိုင်းခွဲ၍ တိုက်ရိုက်တင်မည်။</p><button id="uploadBtn" class="btn" type="button" style="margin-top:10px">⬆️ Video ကို Server သို့ Upload လုပ်မယ်</button><div id="uploadInfo" class="status" aria-live="polite">Video ရွေးပြီး Upload ခလုတ်ကိုနှိပ်ပါ။</div><div id="uploadedVideo" class="status"></div><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:360px;margin-top:12px;border-radius:12px;background:#000"></video></section>
 <label for="url">Movie / source video URL</label><input id="url" type="url" required placeholder="https://www.youtube.com/watch?v=..."><button id="sourceSearchBtn" class="btn" type="button" style="margin-top:10px">🔎 Video Link ရှာမယ်</button><div id="sourceInfo" class="status" aria-live="polite"></div><p class="hint">တိုက်ရိုက်ရယူနိုင်သော MP4 သို့မဟုတ် ကိုယ်ပိုင်/လိုင်စင်ရထားသော source link ကို အသုံးပြုပါ။ YouTube၊ Netflix စသည့် ကာကွယ်ထားသော streaming link များကို backend က အလိုအလျောက် download လုပ်မည်မဟုတ်ပါ။</p>
 <div class="grid"><div><label for="duration">မူရင်းကြာချိန် (မိနစ်)</label><input id="duration" type="number" min="1" max="600" value="60" required></div><div><label for="language">Recap ဘာသာစကား</label><select id="language"><option value="my">မြန်မာ</option><option value="en">English</option></select></div></div>
 <div class="ratio"><div><small class="muted">ခန့်မှန်း Recap ကြာချိန် · ၂၀%</small><br><strong id="target">12 မိနစ်</strong></div><div style="text-align:right"><b>3:4</b><br><small class="muted">1080 × 1440</small></div></div>
@@ -56,19 +56,19 @@ videoFileInput.addEventListener('change',()=>{
  uploadedVideoUrl='';document.querySelector('#uploadedVideo').textContent='';
  if(!file){uploadInfo.textContent='ဗီဒီယို မရွေးရသေးပါ။';return}
  if(!file.type.startsWith('video/')){uploadInfo.textContent='ဗီဒီယိုဖိုင်ကိုသာ ရွေးပါ။';videoFileInput.value='';return}
- const maxBytes=100*1024*1024;
- if(file.size>maxBytes){uploadInfo.textContent='ဖိုင်အရွယ်အစား 100 MB ထက် မကျော်ရပါ။';videoFileInput.value='';return}
+ const maxBytes=1024*1024*1024;
+ if(file.size>maxBytes){uploadInfo.textContent='ဖိုင်အရွယ်အစား 1 GB ထက် မကျော်ရပါ။';videoFileInput.value='';return}
  selectedVideoUrl=URL.createObjectURL(file);videoPreview.src=selectedVideoUrl;videoPreview.style.display='block';
  uploadInfo.textContent='ရွေးချယ်ပြီးပါပြီ: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)။ Upload ခလုတ်ကိုနှိပ်ပါ။';
 });
 uploadBtn.addEventListener('click',async()=>{
  const file=videoFileInput.files&&videoFileInput.files[0];
  if(!file){uploadInfo.textContent='အရင်ဆုံး Video ဖိုင်ရွေးပါ။';return}
- if(file.size>100*1024*1024){uploadInfo.textContent='100 MB ထက်ကြီးသောဖိုင်ကို လက်ရှိကန့်သတ်ချက်ဖြင့် မတင်နိုင်ပါ။';return}
+ if(file.size>1024*1024*1024){uploadInfo.textContent='1 GB ထက်ကြီးသောဖိုင်ကို လက်ရှိကန့်သတ်ချက်ဖြင့် မတင်နိုင်ပါ။';return}
  uploadBtn.disabled=true;uploadBtn.textContent='Upload လုပ်နေပါတယ်…';uploadInfo.textContent='Storage ချိတ်ဆက်မှု စစ်ဆေးနေပါတယ်…';
  try{
   const {upload}=await import('https://esm.sh/@vercel/blob@2.0.0/client');
-  const blob=await upload(file.name,file,{access:'public',handleUploadUrl:'/api/upload',multipart:file.size>100*1024*1024,clientPayload:JSON.stringify({purpose:'sh-recap-video'})});
+  const blob=await upload(file.name,file,{access:'public',handleUploadUrl:'/api/upload',multipart:true,clientPayload:JSON.stringify({purpose:'sh-recap-video'})});
   uploadedVideoUrl=blob.url;
   document.querySelector('#url').value=blob.url;
   document.querySelector('#uploadedVideo').textContent='✅ Upload အောင်မြင်ပါပြီ။ သိမ်းဆည်းထားသော Video Link: '+blob.url;
