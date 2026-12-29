@@ -31,6 +31,9 @@ duration.addEventListener('input',update);
 voice.addEventListener('change',()=>{voiceUpload.hidden=voice.value!=='custom'});
 update();
 scriptBtn.addEventListener('click',async()=>{
+ if(!document.querySelector('#rights').checked){status.textContent='ရုပ်ရှင်နှင့် အသံကို အသုံးပြုခွင့်ရှိကြောင်း အတည်ပြုပါ။';return}
+ try{new URL(document.querySelector('#url').value)}catch{status.textContent='မှန်ကန်သော source URL ထည့်ပါ။';return}
+ if(document.querySelector('#storyText').value.trim().length<80){status.textContent='ဇာတ်လမ်းအကြောင်းအရာ အနည်းဆုံး စာလုံး ၈၀ ထည့်ပါ။';return}
  status.textContent='AI က ဇာတ်လမ်းကို ပြန်ရေးနေပါတယ်…';scriptBtn.disabled=true;scriptBtn.textContent='Generating…';ttsBtn.disabled=true;
  try{
   const response=await fetch('/api/script',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storyText:document.querySelector('#storyText').value,targetDurationMinutes:Number(duration.value)*.2,language:document.querySelector('#language').value,notes:document.querySelector('#notes').value})});
@@ -40,7 +43,7 @@ scriptBtn.addEventListener('click',async()=>{
  finally{scriptBtn.disabled=false;scriptBtn.textContent='① Generate recap script with AI'}
 });
 ttsBtn.addEventListener('click',async()=>{
- const narration=document.querySelector('#scriptOutput').value.trim();if(!narration){status.textContent='အရင်ဆုံး narration script ဖန်တီးပါ။';return}
+ const narration=document.querySelector('#scriptOutput').value.trim();if(!document.querySelector('#rights').checked){status.textContent='ရုပ်ရှင်နှင့် အသံကို အသုံးပြုခွင့်ရှိကြောင်း အတည်ပြုပါ။';return}if(voice.value==='custom'&&!document.querySelector('#voiceId').value.trim()){status.textContent='ခွင့်ပြုချက်ရထားသော Custom Voice ID ထည့်ပါ။';return}if(!narration){status.textContent='အရင်ဆုံး narration script ဖန်တီးပါ။';return}
  if(narration.length>4500){status.textContent='လက်ရှိအသံထုတ်စနစ်တွင် စာလုံး ၄,၅၀၀ အထိသာ တစ်ကြိမ်ထုတ်နိုင်သည်။ Script ကို အပိုင်းခွဲပြီး ထုတ်ရန် လိုအပ်သည်။';return}
  status.textContent='မြန်မာ AI အသံ ထုတ်နေပါတယ်…';ttsBtn.disabled=true;ttsBtn.textContent='Generating voice…';
  try{
