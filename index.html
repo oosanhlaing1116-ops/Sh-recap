@@ -26,7 +26,7 @@
 <script>
 const duration=document.querySelector('#duration'),target=document.querySelector('#target'),voice=document.querySelector('#voice'),voiceUpload=document.querySelector('#voiceUpload'),status=document.querySelector('#status'),scriptBtn=document.querySelector('#scriptBtn'),ttsBtn=document.querySelector('#ttsBtn');
 let audioUrl=null;
-function update(){const n=Number(duration.value);target.textContent=(n>0?(n*.2).toFixed(1).replace(/\\.0$/,''):'—')+' မိနစ်'}
+function update(){const n=Number(duration.value);target.textContent=(n>0?(n*.2).toFixed(1).replace(/\.0$/,''):'—')+' မိနစ်'}
 duration.addEventListener('input',update);
 voice.addEventListener('change',()=>{voiceUpload.hidden=voice.value!=='custom'});
 update();
