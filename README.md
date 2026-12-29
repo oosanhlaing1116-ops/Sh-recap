@@ -15,7 +15,7 @@ A responsive recap studio with a Gemini-powered narration-drafting endpoint and 
 1. Import `oosanhlaing1116-ops/Sh-recap` into Vercel.
 2. Add these Environment Variables in Vercel Project Settings → Environment Variables:
    - `GEMINI_API_KEY` — Google AI Studio API key.
-   - `GEMINI_MODEL` — optional; defaults to `gemini-3.8-flash`, and can be changed as model availability evolves.
+   - `GEMINI_MODEL` — optional; defaults to `gemini-flash-latest`, and can be changed as model availability evolves.
    - `ELEVENLABS_API_KEY` — ElevenLabs API key.
    - `ELEVENLABS_VOICE_ID` — default voice ID from your ElevenLabs account.
 3. Redeploy after adding the variables.
