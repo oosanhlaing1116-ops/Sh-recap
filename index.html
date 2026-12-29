@@ -13,6 +13,7 @@
 <button class="btn" id="movieSearchBtn" type="button">ရုပ်ရှင်များ ရှာမယ်</button><div id="movieResults" class="status" aria-live="polite"></div>
 </section>
 <form id="form" class="panel">
+<section style="background:#14161c;border:1px solid #454955;border-radius:14px;padding:14px;margin-bottom:18px"><h3 style="margin:0 0 8px;font-size:17px">📤 ကိုယ်ပိုင်ဗီဒီယို Upload လုပ်ရန်</h3><label for="videoFile">ဖုန်း Gallery / Files ထဲမှ Video ရွေးပါ</label><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v"><p class="hint">MP4, MOV, WebM ကိုရွေးနိုင်သည်။ လက်ရှိအဆင့်တွင် Browser ထဲ၌ Preview ကြည့်ရန်သာဖြစ်ပြီး Server ပေါ်သို့ မတင်ရသေးပါ။</p><div id="uploadInfo" class="status" aria-live="polite"></div><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:360px;margin-top:12px;border-radius:12px;background:#000"></video></section>
 <label for="url">Movie / source video URL</label><input id="url" type="url" required placeholder="https://www.youtube.com/watch?v=..."><button id="sourceSearchBtn" class="btn" type="button" style="margin-top:10px">🔎 Video Link ရှာမယ်</button><div id="sourceInfo" class="status" aria-live="polite"></div><p class="hint">တိုက်ရိုက်ရယူနိုင်သော MP4 သို့မဟုတ် ကိုယ်ပိုင်/လိုင်စင်ရထားသော source link ကို အသုံးပြုပါ။ YouTube၊ Netflix စသည့် ကာကွယ်ထားသော streaming link များကို backend က အလိုအလျောက် download လုပ်မည်မဟုတ်ပါ။</p>
 <div class="grid"><div><label for="duration">မူရင်းကြာချိန် (မိနစ်)</label><input id="duration" type="number" min="1" max="600" value="60" required></div><div><label for="language">Recap ဘာသာစကား</label><select id="language"><option value="my">မြန်မာ</option><option value="en">English</option></select></div></div>
 <div class="ratio"><div><small class="muted">ခန့်မှန်း Recap ကြာချိန် · ၂၀%</small><br><strong id="target">12 မိနစ်</strong></div><div style="text-align:right"><b>3:4</b><br><small class="muted">1080 × 1440</small></div></div>
@@ -46,6 +47,20 @@ document.querySelector('#cloneBtn').addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='Create my custom voice'}
 });
 
+const videoFileInput=document.querySelector('#videoFile'),videoPreview=document.querySelector('#videoPreview'),uploadInfo=document.querySelector('#uploadInfo');
+let selectedVideoUrl=null;
+videoFileInput.addEventListener('change',()=>{
+ const file=videoFileInput.files&&videoFileInput.files[0];
+ if(selectedVideoUrl){URL.revokeObjectURL(selectedVideoUrl);selectedVideoUrl=null}
+ videoPreview.removeAttribute('src');videoPreview.load();videoPreview.style.display='none';
+ if(!file){uploadInfo.textContent='ဗီဒီယို မရွေးရသေးပါ။';return}
+ if(!file.type.startsWith('video/')){uploadInfo.textContent='ဗီဒီယိုဖိုင်ကိုသာ ရွေးပါ။';videoFileInput.value='';return}
+ const maxBytes=100*1024*1024;
+ if(file.size>maxBytes){uploadInfo.textContent='ဖိုင်အရွယ်အစား 100 MB ထက် မကျော်ရပါ။';videoFileInput.value='';return}
+ selectedVideoUrl=URL.createObjectURL(file);videoPreview.src=selectedVideoUrl;videoPreview.style.display='block';
+ uploadInfo.textContent='ရွေးချယ်ပြီးပါပြီ: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)\\nဗီဒီယိုကို ဒီဖုန်း Browser ထဲမှာ Preview ကြည့်နိုင်ပါတယ်။ Server ပေါ်သို့ မတင်ရသေးပါ။';
+});
+window.addEventListener('beforeunload',()=>{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl)});
 const movieSearchBtn=document.querySelector('#movieSearchBtn'),movieResults=document.querySelector('#movieResults');\nconst sourceSearchBtn=document.querySelector('#sourceSearchBtn'),sourceInfo=document.querySelector('#sourceInfo');\nsourceSearchBtn.addEventListener('click',async()=>{\n const sourceUrl=document.querySelector('#url').value.trim();\n if(!sourceUrl){sourceInfo.textContent='အရင်ဆုံး Video Link ထည့်ပါ။';return}\n sourceSearchBtn.disabled=true;sourceSearchBtn.textContent='Link ရှာဖွေနေပါတယ်…';sourceInfo.textContent='Video အချက်အလက် ရှာဖွေနေပါတယ်…';\n try{const response=await fetch('/api/source-info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:sourceUrl})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Link ရှာမတွေ့ပါ။');\n sourceInfo.textContent='အောင်မြင်ပါပြီ။\\nPlatform: '+data.provider+'\\nခေါင်းစဉ်: '+data.title+'\\nChannel: '+data.author+'\\n\\n'+data.message;\n if(data.title){const notes=document.querySelector('#notes');if(!notes.value.trim())notes.value='Source video title: '+data.title+'\\nChannel: '+data.author+'\\nSource link: '+data.sourceUrl;}\n }catch(err){sourceInfo.textContent=err.message}\n finally{sourceSearchBtn.disabled=false;sourceSearchBtn.textContent='🔎 Video Link ရှာမယ်'}\n});
 movieSearchBtn.addEventListener('click',async()=>{
  const query=document.querySelector('#movieQuery').value.trim();if(!query){movieResults.textContent='ဇာတ်လမ်းအမျိုးအစား သို့မဟုတ် ရုပ်ရှင်နာမည် ရိုက်ထည့်ပါ။';return}
@@ -67,7 +82,7 @@ movieSearchBtn.addEventListener('click',async()=>{
 update();
 scriptBtn.addEventListener('click',async()=>{
  if(!document.querySelector('#rights').checked){status.textContent='ရုပ်ရှင်နှင့် အသံကို အသုံးပြုခွင့်ရှိကြောင်း အတည်ပြုပါ။';return}
- try{new URL(document.querySelector('#url').value)}catch{status.textContent='မှန်ကန်သော source URL ထည့်ပါ။';return}
+ const hasVideo=!!(videoFileInput.files&&videoFileInput.files[0]);const sourceValue=document.querySelector('#url').value.trim();if(!hasVideo){try{new URL(sourceValue)}catch{status.textContent='Video ဖိုင် Upload လုပ်ပါ သို့မဟုတ် မှန်ကန်သော source URL ထည့်ပါ။';return}}
  if(document.querySelector('#storyText').value.trim().length<80){status.textContent='ဇာတ်လမ်းအကြောင်းအရာ အနည်းဆုံး စာလုံး ၈၀ ထည့်ပါ။';return}
  status.textContent='AI က ဇာတ်လမ်းကို ပြန်ရေးနေပါတယ်…';scriptBtn.disabled=true;scriptBtn.textContent='Generating…';ttsBtn.disabled=true;
  try{
