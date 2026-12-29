@@ -20,7 +20,7 @@ export default async function handler(req, res) {
         }
         return {
           allowedContentTypes: ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"],
-          maximumSizeInBytes: 100 * 1024 * 1024,
+          maximumSizeInBytes: 1024 * 1024 * 1024,
           addRandomSuffix: true,
           tokenPayload: JSON.stringify({ app: "sh-recap", purpose: "video-upload" })
         };
