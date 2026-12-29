@@ -6,7 +6,7 @@
 <div class="brand"><div class="logo">SH</div><div><b>SH RECAP</b><br><small>MY AI MOVIE RECAP STUDIO</small></div></div>
 <h1>Turn a movie into a recap.</h1><p class="intro">ရုပ်ရှင် Link ထည့်ပြီး မြန်မာဘာသာ Recap အတွက် ပြင်ဆင်ပါ။ မူရင်းကြာချိန်၏ ၂၀% ကို ရည်မှန်းထားပြီး 3:4 ဒေါင်လိုက်ဗီဒီယိုအဖြစ် ထုတ်လုပ်ရန် ဒီဇိုင်းဆွဲထားသည်။</p>
 
-<section class="panel" id="movieFinder">
+<section class="panel" id="systemHealth"><h2 style="margin-top:0;font-size:19px">🛠️ စနစ်အခြေအနေ စစ်ဆေးရန်</h2><p class="hint">AI, Movie Search, Voice နဲ့ Video စနစ်တွေ အလုပ်လုပ်နိုင်မနိုင် စစ်ဆေးပေးမယ်။</p><button class="btn" id="healthBtn" type="button" style="margin-top:8px">စနစ်အခြေအနေ စစ်မယ်</button><div id="healthResults" class="status" aria-live="polite">စစ်ဆေးရန် ခလုတ်ကိုနှိပ်ပါ။</div></section>\n<section class="panel" id="movieFinder">
 <h2 style="margin-top:0;font-size:20px">🔎 ရုပ်ရှင်ဇာတ်လမ်း ရှာဖွေရန်</h2>
 <p class="hint">အချစ်ကား၊ သရဲကား၊ ဟာသကား၊ အက်ရှင်ကား သို့မဟုတ် ရုပ်ရှင်နာမည် ရိုက်ထည့်ပါ။</p>
 <div class="grid"><div><label for="movieQuery">ဇာတ်လမ်းအမျိုးအစား / ရုပ်ရှင်နာမည်</label><input id="movieQuery" placeholder="ဥပမာ - သရဲကား၊ အချစ်ကား၊ Titanic"></div><div><label for="movieSort">အစီအစဉ်</label><select id="movieSort"><option value="popularity.desc">လူကြိုက်များမှု</option><option value="vote_average.desc">အဆင့်သတ်မှတ်ချက်</option><option value="primary_release_date.desc">အသစ်ထွက်ကားများ</option></select></div></div>
@@ -61,6 +61,20 @@ videoFileInput.addEventListener('change',()=>{
  uploadInfo.textContent='ရွေးချယ်ပြီးပါပြီ: '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)\\nဗီဒီယိုကို ဒီဖုန်း Browser ထဲမှာ Preview ကြည့်နိုင်ပါတယ်။ Server ပေါ်သို့ မတင်ရသေးပါ။';
 });
 window.addEventListener('beforeunload',()=>{if(selectedVideoUrl)URL.revokeObjectURL(selectedVideoUrl)});
+const healthBtn=document.querySelector('#healthBtn'),healthResults=document.querySelector('#healthResults');
+healthBtn.addEventListener('click',async()=>{
+ healthBtn.disabled=true;healthResults.textContent='စနစ်အခြေအနေ စစ်ဆေးနေပါတယ်…';
+ try{
+  const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Health check failed');
+  const labels={movieSearch:'ရုပ်ရှင်ရှာဖွေမှု',aiScript:'AI ဇာတ်ညွှန်း',voice:'AI အသံ',videoUpload:'Video Upload',videoRendering:'MP4 ထုတ်လုပ်မှု',linkAnalysis:'Video Link'};
+  healthResults.textContent=Object.entries(d.checks).map(([k,v])=>{
+   const ok=(k==='linkAnalysis'?v==='metadata-only':(k==='videoUpload'||k==='videoRendering')?false:v===true);
+   return (ok?'✅ ':'❌ ')+labels[k]+': '+d.messages[k];
+  }).join('\\n');
+ }catch(e){healthResults.textContent='စနစ်စစ်ဆေးမှု မအောင်မြင်ပါ: '+e.message}
+ finally{healthBtn.disabled=false}
+});
 const movieSearchBtn=document.querySelector('#movieSearchBtn'),movieResults=document.querySelector('#movieResults');
 const sourceSearchBtn=document.querySelector('#sourceSearchBtn'),sourceInfo=document.querySelector('#sourceInfo');
 sourceSearchBtn.addEventListener('click',async()=>{
