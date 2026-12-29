@@ -10,7 +10,7 @@
 <div class="grid"><div><label for="duration">မူရင်းကြာချိန် (မိနစ်)</label><input id="duration" type="number" min="1" max="600" value="60" required></div><div><label for="language">Recap ဘာသာစကား</label><select id="language"><option value="my">မြန်မာ</option><option value="en">English</option></select></div></div>
 <div class="ratio"><div><small class="muted">ခန့်မှန်း Recap ကြာချိန် · ၂၀%</small><br><strong id="target">12 မိနစ်</strong></div><div style="text-align:right"><b>3:4</b><br><small class="muted">1080 × 1440</small></div></div>
 <div class="grid"><div><label for="voice">Narration voice</label><select id="voice"><option value="myanmar_default">Myanmar AI voice</option><option value="custom">My custom voice sample</option></select></div><div><label for="visuals">Visual source</label><select id="visuals"><option value="licensed_and_ai">Licensed clips + original AI visuals</option><option value="ai_only">Original AI visuals only</option></select></div></div>
-<div id="voiceUpload" hidden><label for="voiceId">ElevenLabs Voice ID</label><input id="voiceId" type="text" placeholder="Paste your authorized cloned voice ID"><p class="hint">ကိုယ်ပိုင်အသံ clone ကို ElevenLabs ထဲမှာ ဖန်တီးပြီး Voice ID ကို ဒီမှာထည့်ပါ။ အသံပိုင်ရှင်၏ သဘောတူညီချက်လိုအပ်သည်။</p></div>
+<div id="voiceUpload" hidden><label for="voiceName">Voice name</label><input id="voiceName" maxlength="60" placeholder="My Burmese voice"><label for="voiceSample">ကိုယ်ပိုင်အသံနမူနာ (MP3/WAV/M4A)</label><input id="voiceSample" type="file" accept="audio/*"><p class="hint">အသံကြည်လင်ပြီး လူတစ်ဦးတည်းပြောထားသော ၁–၂ မိနစ်ခန့် sample ကို အကြံပြုသည်။ 4 MB အထိ။</p><label class="check"><input id="voiceConsent" type="checkbox"><span>ဤအသံသည် ကျွန်ုပ်၏အသံဖြစ်သည်၊ သို့မဟုတ် အသံပိုင်ရှင်ထံမှ AI voice cloning အတွက် ရှင်းလင်းသော ခွင့်ပြုချက်ရရှိထားပါသည်။ ဤဖိုင်ကို ElevenLabs သို့ ပေးပို့ပြီး voice clone ဖန်တီးမည်ကို သဘောတူပါသည်။</span></label><button id="cloneBtn" class="btn" type="button">Create my custom voice</button><label for="voiceId">Voice ID</label><input id="voiceId" type="text" placeholder="Created Voice ID will appear here"></div>
 <label for="storyText">ဇာတ်လမ်းအကြောင်းအရာ / Transcript</label><textarea id="storyText" rows="7" required placeholder="ရုပ်ရှင်ဇာတ်လမ်းအကျဉ်း သို့မဟုတ် ကိုယ်ပိုင်/ခွင့်ပြုချက်ရ transcript ကို ဒီမှာထည့်ပါ။ Link တစ်ခုတည်းမှ ဇာတ်လမ်းကို အလိုအလျောက် မဖတ်နိုင်သေးပါ။"></textarea><p class="hint">ဒီစာသားကို Gemini က မြန်မာ Recap narration အဖြစ် ပြန်ရေးပေးမည်။</p>
 <label for="notes">Recap အတွက် အထူးညွှန်ကြားချက် (မဖြစ်မနေမဟုတ်)</label><textarea id="notes" rows="3" placeholder="ဥပမာ - ဇာတ်လမ်းကို စိတ်ဝင်စားဖွယ် မြန်မာလို ရှင်းပြပါ။"></textarea>
 <label class="check"><input id="rights" type="checkbox" required><span>ဤ source video နှင့် အသုံးပြုမည့် voice ကို အသုံးပြုရန် ခွင့်ပြုချက်/အခွင့်အရေး ရှိကြောင်း အတည်ပြုပါသည်။</span></label>
@@ -29,6 +29,15 @@ let audioUrl=null;
 function update(){const n=Number(duration.value);target.textContent=(n>0?(n*.2).toFixed(1).replace(/\.0$/,''):'—')+' မိနစ်'}
 duration.addEventListener('input',update);
 voice.addEventListener('change',()=>{voiceUpload.hidden=voice.value!=='custom'});
+document.querySelector('#cloneBtn').addEventListener('click',async()=>{
+ const file=document.querySelector('#voiceSample').files[0],name=document.querySelector('#voiceName').value.trim();
+ if(!file||!name||!document.querySelector('#voiceConsent').checked){status.textContent='အသံဖိုင်၊ Voice name နှင့် အသံပိုင်ရှင်ခွင့်ပြုချက်ကို ဖြည့်ပါ။';return}
+ const data=new FormData();data.append('audio',file);data.append('name',name);data.append('voiceConsent','true');
+ const button=document.querySelector('#cloneBtn');button.disabled=true;button.textContent='Creating voice clone…';status.textContent='အသံနမူနာကို ElevenLabs သို့ ပေးပို့နေပါတယ်…';
+ try{const response=await fetch('/api/voice-clone',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw new Error(result.error||'Voice clone failed');document.querySelector('#voiceId').value=result.voiceId;status.textContent=result.message+' Voice ID ကို ထည့်ပြီးပါပြီ.'}
+ catch(err){status.textContent=err.message}
+ finally{button.disabled=false;button.textContent='Create my custom voice'}
+});
 update();
 scriptBtn.addEventListener('click',async()=>{
  if(!document.querySelector('#rights').checked){status.textContent='ရုပ်ရှင်နှင့် အသံကို အသုံးပြုခွင့်ရှိကြောင်း အတည်ပြုပါ။';return}
