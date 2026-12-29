@@ -64,7 +64,7 @@ movieSearchBtn.addEventListener('click',async()=>{
  }catch(err){movieResults.textContent=err.message}
  finally{movieSearchBtn.disabled=false;movieSearchBtn.textContent='ရုပ်ရှင်များ ရှာမယ်'}
 });
-\nupdate();
+update();
 scriptBtn.addEventListener('click',async()=>{
  if(!document.querySelector('#rights').checked){status.textContent='ရုပ်ရှင်နှင့် အသံကို အသုံးပြုခွင့်ရှိကြောင်း အတည်ပြုပါ။';return}
  try{new URL(document.querySelector('#url').value)}catch{status.textContent='မှန်ကန်သော source URL ထည့်ပါ။';return}
