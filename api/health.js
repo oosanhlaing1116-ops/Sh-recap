@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     aiScript: Boolean(process.env.GEMINI_API_KEY),
     voice: Boolean(process.env.ELEVENLABS_API_KEY),
     videoRendering: false,
-    videoUpload: false,
+    videoUpload: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
     linkAnalysis: "metadata-only"
   };
   return res.status(200).json({
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       aiScript: checks.aiScript ? "Gemini key configured" : "GEMINI_API_KEY missing",
       voice: checks.voice ? "ElevenLabs key configured" : "ELEVENLABS_API_KEY missing",
       videoRendering: "MP4 rendering backend is not implemented yet",
-      videoUpload: "Selected video is preview-only; server upload is not implemented",
+      videoUpload: process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob storage is configured" : "Create a Vercel Blob store and connect BLOB_READ_WRITE_TOKEN",
       linkAnalysis: "YouTube/Vimeo metadata only; video content is not analyzed"
     }
   });
